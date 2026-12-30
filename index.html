@@ -1758,8 +1758,19 @@
 
         formStatus.textContent = "Opening WhatsApp to continue your enquiry...";
         formStatus.className = "form-status success";
-        window.open(whatsappUrl, "_blank", "noopener");
-        form.reset();
+        const whatsappWindow = window.open(whatsappUrl, "_blank");
+        if (whatsappWindow) {
+          whatsappWindow.opener = null;
+          form.reset();
+        } else {
+          formStatus.replaceChildren(document.createTextNode("Your browser blocked the WhatsApp tab. Use this link to continue: "));
+          const fallbackLink = document.createElement("a");
+          fallbackLink.href = whatsappUrl;
+          fallbackLink.target = "_blank";
+          fallbackLink.rel = "noopener noreferrer";
+          fallbackLink.textContent = "Open WhatsApp";
+          formStatus.append(fallbackLink);
+        }
       });
     </script>
   </body>
